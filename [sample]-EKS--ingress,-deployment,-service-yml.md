@@ -40,21 +40,21 @@ Address: 13.124.6.58
 
 ## 2. k8s Service 구성
 ### k8s-service.yml
-apiVersion: v1
-kind: Service
-metadata:
-    name: ccs-cm
-    namespace: ccs-sandbox
-    labels:
-        app: ccs-cm
-spec:
-    selector:
-        app: ccs-cm
-    type: LoadBalancer
-    ports:
-    - protocol: TCP
-    port: 8080
-    targetPort: 8080
+    apiVersion: v1
+    kind: Service
+    metadata:
+        name: ccs-cm
+        namespace: ccs-sandbox
+        labels:
+            app: ccs-cm
+    spec:
+        selector:
+            app: ccs-cm
+        type: LoadBalancer
+        ports:
+        - protocol: TCP
+        port: 8080
+        targetPort: 8080
 
 ## 3. deployment  구성
 ### deployment.yml
