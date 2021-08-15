@@ -22,21 +22,22 @@
 
 
 ### alb - ingress 확인 및 IP확인
-ec2-user@ip-192-168-19-6 k8s]$ kubectl get ingress -n ccs-sandbox
-Warning: extensions/v1beta1 Ingress is deprecated in v1.14+, unavailable in v1.22+; use networking.k8s.io/v1 Ingress
-NAME             CLASS    HOSTS                  ADDRESS                                                                        PORTS   AGE
-ccs-cm-ingress   <none>   ccs.cm.sktelecom.com   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com   80      14m
-[ec2-user@ip-192-168-19-6 k8s]$ nslookup k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
-Server:     192.168.19.2
-Address:    192.168.19.2#53
+    ec2-user@ip-192-168-19-6 k8s]$ kubectl get ingress -n ccs-sandbox
+    Warning: extensions/v1beta1 Ingress is deprecated in v1.14+, unavailable in v1.22+; use networking.k8s.io/v1 Ingress
+    NAME             CLASS    HOSTS                  ADDRESS                                                                        
+    PORTS   AGE
+    ccs-cm-ingress   <none>   ccs.cm.sktelecom.com   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com   80      14m
+    [ec2-user@ip-192-168-19-6 k8s]$ nslookup k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
+    Server:     192.168.19.2
+    Address:    192.168.19.2#53
  
-Non-authoritative answer:
-Name:   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
-Address: 3.36.37.191
-Name:   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
-Address: 13.124.6.58
+    Non-authoritative answer:
+    Name:   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
+    Address: 3.36.37.191
+    Name:   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
+    Address: 13.124.6.58
 ### PC hosts ip 설정
-3.36.37.191 miniswing.skcc.com
+    3.36.37.191 miniswing.skcc.com
 
 ## 2. k8s Service 구성
 ### k8s-service.yml
