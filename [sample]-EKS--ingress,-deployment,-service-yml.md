@@ -151,10 +151,10 @@
         containers:
             ...
             resources:
-            requests:
+              requests:
                 cpu: "200m"
                 memory: "1792Mi"
-            limits:
+              limits:
                 cpu: "1000m"
                 memory: "3790Mi"
             volumeMounts:
