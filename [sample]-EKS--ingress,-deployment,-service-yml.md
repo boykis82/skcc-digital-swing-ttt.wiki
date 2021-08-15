@@ -1,4 +1,5 @@
-##1. Ingress 구성 
+# 1. EKS 구성
+##1) Ingress 구성 
 ### Ingress.yml
 
     apiVersion: extensions/v1beta1
@@ -39,7 +40,7 @@
 ### PC hosts ip 설정
     3.36.37.191 miniswing.skcc.com
 
-## 2. k8s Service 구성
+## 2) k8s Service 구성
 ### k8s-service.yml
     apiVersion: v1
     kind: Service
@@ -57,7 +58,7 @@
         port: 8080
         targetPort: 8080
 
-## 3. deployment  구성
+## 3) deployment  구성
 ### deployment.yml
     apiVersion: apps/v1
     kind: Deployment
@@ -91,3 +92,5 @@
             image: 580008524617.dkr.ecr.ap-northeast-2.amazonaws.com/ccs
             ports:
             - containerPort: 8080
+
+# 2. Jenkins 구성
