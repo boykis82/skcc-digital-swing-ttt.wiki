@@ -110,6 +110,8 @@
 
 ## pvc 생성
 ### EFS 로 storageclass생성
+* CSI efs driver pod 생성
+* storageclasse 생성
 ### storageclass로 pvc 생성
     kind: PersistentVolumeClaim
     apiVersion: v1
