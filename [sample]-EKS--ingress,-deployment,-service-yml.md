@@ -58,35 +58,35 @@ Address: 13.124.6.58
 
 ## 3. deployment  구성
 ### deployment.yml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: ccs-cm-deployemt
-  namespace: ccs-sandbox
-  labels:
-    app: ccs-cm
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: ccs-cm
-  template:
+    apiVersion: apps/v1
+    kind: Deployment
     metadata:
+      name: ccs-cm-deployemt
+      namespace: ccs-sandbox
       labels:
         app: ccs-cm
     spec:
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-            - matchExpressions:
-              - key: beta.kubernetes.io/arch
-                operator: In
-                values:
-                - amd64
-                - arm64
-      containers:
-      - name: ccs-cm
-        image: 580008524617.dkr.ecr.ap-northeast-2.amazonaws.com/ccs
-        ports:
-        - containerPort: 8080
+      replicas: 1
+      selector:
+        matchLabels:
+          app: ccs-cm
+      template:
+        metadata:
+          labels:
+            app: ccs-cm
+        spec:
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                - matchExpressions:
+                  - key: beta.kubernetes.io/arch
+                    operator: In
+                    values:
+                    - amd64
+                    - arm64
+          containers:
+          - name: ccs-cm
+            image: 580008524617.dkr.ecr.ap-northeast-2.amazonaws.com/ccs
+            ports:
+            - containerPort: 8080
