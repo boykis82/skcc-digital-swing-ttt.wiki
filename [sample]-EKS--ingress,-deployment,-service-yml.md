@@ -94,20 +94,21 @@
             - containerPort: 8080
 
 ## 4) K8s에 AWS secret 생성
-#시크릿 생성 [-n 네임스페이스 지정 ], [aws-credentials : 시크릿명], [시크릿 키값 : aws_access_key_id, aws_secret_access_key ]
+* 시크릿 생성 [-n 네임스페이스 지정 ], [aws-credentials : 시크릿명], [시크릿 키값 : aws_access_key_id, aws_secret_access_key ]
     kubectl create secret generic aws-credentials -n ccs-sandbox --from-literal=aws_access_key_id=aws_access_key_id_value --from-literal=aws_secret_access_key=aws_secret_access_key_value
  
-#시크릿 조회
+* 시크릿 조회
     [ec2-user@ip-192-168-19-6 k8s]$ kubectl get secrets -n ccs-sandbox aws-credentials
-   NAME              TYPE     DATA   AGE
+    NAME              TYPE     DATA   AGE
     aws-credentials   Opaque   2      41m
  
-#시크릿 수정
+* 시크릿 수정
     kubectl edit secrets -n ccs-sandbox aws-credentials
  
-#시크릿 삭제
+* 시크릿 삭제
     kubectl delete secrets -n ccs-sandbox aws-credentials
  
-#전체 시크릿 목록 조회
+* 전체 시크릿 목록 조회
     kubectl get secrets -A
+
 # 2. Jenkins 구성
