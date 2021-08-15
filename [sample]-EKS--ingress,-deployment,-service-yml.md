@@ -220,3 +220,5 @@
         }
     }
 
+### jenkins pipeline dashboard 설정
+"Advanced Project Options" > Pipeline > Definitiion script 내용 입력
