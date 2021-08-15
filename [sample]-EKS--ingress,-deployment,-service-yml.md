@@ -27,15 +27,15 @@
     Warning: extensions/v1beta1 Ingress is deprecated in v1.14+, unavailable in v1.22+; use networking.k8s.io/v1 Ingress
     NAME             CLASS    HOSTS                  ADDRESS                                                                        
     PORTS   AGE
-    ccs-cm-ingress   <none>   ccs.cm.sktelecom.com   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com   80      14m
-    [ec2-user@ip-192-168-19-6 k8s]$ nslookup k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
+    ccs-cm-ingress   <none>   miniswing.skcc.com   k8s-ccssandb-ccscming-xxxxxx.ap-northeast-2.elb.amazonaws.com   80      14m
+    [ec2-user@ip-192-168-19-6 k8s]$ nslookup k8s-ccssandb-ccscming-xxxxxx.ap-northeast-2.elb.amazonaws.com
     Server:     192.168.19.2
     Address:    192.168.19.2#53
  
     Non-authoritative answer:
-    Name:   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
+    Name:   k8s-ccssandb-ccscming-xxxxxx.ap-northeast-2.elb.amazonaws.com
     Address: 3.36.37.191
-    Name:   k8s-ccssandb-ccscming-be956483a9-850908086.ap-northeast-2.elb.amazonaws.com
+    Name:   k8s-ccssandb-ccscming-xxxxxx.ap-northeast-2.elb.amazonaws.com
     Address: 13.124.6.58
 ### PC hosts ip 설정
     3.36.37.191 miniswing.skcc.com
@@ -89,7 +89,7 @@
                     - arm64
           containers:
           - name: ccs-cm
-            image: 580008524617.dkr.ecr.ap-northeast-2.amazonaws.com/ccs
+            image: 58xxxxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/ccs
             ports:
             - containerPort: 8080
 
@@ -112,6 +112,82 @@
     kubectl get secrets -A
 
 # 2. Jenkins 구성
+## Jenkins Master -> Jenkins Slave(EC2 Bastion) SSH 접속 설정
+### Jenkins Master SSH키 생성
+    #SSH 키 생성
+    ubuntu@ip-172-31-11-163:~$ ssh-keygen
+    
+    ubuntu@ip-172-31-11-163:~$ cd ~/.ssh
+    ubuntu@ip-172-31-11-163:~/.ssh$ ls
+    authorized_keys  id_rsa  id_rsa.pub  known_hosts
+### Jenkins Slave (EC2 Bastion)에 Masger의 공개키 등록
+    [ec2-user@ip-192-168-19-6 k8s]$ cd ~/.ssh
+    [ec2-user@ip-192-168-19-6 .ssh]$ ls
+    authorized_keys  ccs-dev-an2-db.key  known_hosts
+    
+    # Slave 의 authorized_keys에 Master의 공개키 복사 저장
+    [ec2-user@ip-192-168-19-6 .ssh]$ vi authorized_keys
+### Jenkins Master 에 Jenkins 기본 설치 및 계정 생성
+    #1) java 1.8 설치
+    ubuntu@ip-172-31-11-163:~$sudo apt install openjdk-8-jdk
+    
+    ubuntu@ip-172-31-11-163:~$ java -version
+    openjdk version "1.8.0_292"
+    OpenJDK Runtime Environment (build 1.8.0_292-8u292-b10-0ubuntu1~18.04-b10)
+    OpenJDK 64-Bit Server VM (build 25.292-b10, mixed mode)
+    
+    #2) Git 설치
+    ubuntu@ip-172-31-11-163:~$sudo apt-get install git
+    
+    ubuntu@ip-172-31-11-163:~/.ssh$ git version
+    git version 2.17.1
+    
+    #3) Jenkins 설치
+    #3-1) Jenkins 설치를 위해 Repository key 추가
+    ubuntu@ip-172-31-11-163:~$wget -q -O - https://pkg.jenkins.io/debian-stable/jenkins.io.key | sudo apt-key add -
+    
+    #3-2) 서버의 sources.list에 Jenkins 패키지 저장소를 추가
+    ubuntu@ip-172-31-11-163:~$sudo sh -c 'echo deb https://pkg.jenkins.io/debian-stable binary/ > \
+        /etc/apt/sources.list.d/jenkins.list'
+    
+    #3-3) 패키지 인덱스 정보 업데이트
+    ubuntu@ip-172-31-11-163:~$sudo apt-get update
+    
+    #3-4) Jenkins 패키지 설치
+    ubuntu@ip-172-31-11-163:~$sudo apt-get install jenkins
+    
+    #3-5) Jenkins port 변경
+    ubuntu@ip-172-31-11-163:~$ sudo vi /etc/default/jenkins
+    
+    HTTP_PORT=8888
+    
+    #4) Jenkins 실행하기
+    ubuntu@ip-172-31-11-163:~$sudo systemctl start jenkins
+    
+    #4-1) jenkins service의 상태 체크
+    ubuntu@ip-172-31-11-163:~$sudo systemctl status jenkins
+### aws Jenkins Master 방화벽(security group) 설정
+###  Jenkins slave 노드 생성
+* jenkins master console 로그인
+* 노드 생성 
+ 1. Dashboard > Nodes > 생성
+ * "설정"  메뉴 선택 후 항목 입력
+    : Name
+    : Number of executors : 1
+    : Remote root directory : slave ec2의 구동 home dir
+    : Labels : 
+    : Launch method : SSH
+        : Host
+        : Credentials
+
+
+## Pipeline에서 사용할 Git 배포용 계정 정보
+
+* IMAGE_REPO_DOMAIN	58xxxxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/ccs	도커 이미지 레퍼지토리 URL	Docker 이미지 푸시 할 ECR 도메인
+* GIT_REPOSITORY_URL	https://github.com/boykis82/skcc-digital-swing-ttt.git	소스코드 레퍼지토리 URL	소스코드 체크아웃 할 Git URL
+* AWS_REGION	ap-northeast-2	AWS 리전(서울)	AWS 리전
+* GIT_CREDENTIALS_ID	boykis82/**	Bitbucket 로그인 계정정보	Git 체크아웃하기 위한 DevOps 계정정보
+
 ## Jenkins Pipeline 구성
 ### Pipeline script
     pipeline {
