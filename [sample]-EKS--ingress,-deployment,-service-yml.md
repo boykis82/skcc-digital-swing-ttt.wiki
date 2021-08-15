@@ -1,5 +1,5 @@
 # 1. EKS 구성
-##1) Ingress 구성 
+## 1) Ingress 구성 
 ### Ingress.yml
 
     apiVersion: extensions/v1beta1
