@@ -1,22 +1,24 @@
 ##1. Ingress 구성 
 ### Ingress.yml
-apiVersion: extensions/v1beta1
-kind: Ingress
-metadata:
-  annotations:
-    alb.ingress.kubernetes.io/target-type: instance #alb의 타겟 그룹이 service로 연결됨
-    alb.ingress.kubernetes.io/scheme: internet-facing #public ip 할당
-    kubernetes.io/ingress.class: alb  #alb-controller 사용 설정
-  name: ccs-cm-ingress
-spec:
- rules:
-  - host: ccs.cm.sktelecom.com
-    http:
-      paths:
-      - backend:
-          serviceName: ccs-cm
-          servicePort: 8080
-        path: /*
+
+    apiVersion: extensions/v1beta1
+    kind: Ingress
+    metadata:
+      annotations:
+        alb.ingress.kubernetes.io/target-type: instance #alb의 타겟 그룹이 service로 연결됨
+        alb.ingress.kubernetes.io/scheme: internet-facing #public ip 할당
+        kubernetes.io/ingress.class: alb  #alb-controller 사용 설정
+      name: ccs-cm-ingress
+     spec:
+     rules:
+      - host: ccs.cm.sktelecom.com
+        http:
+          paths:
+          - backend:
+              serviceName: ccs-cm
+              servicePort: 8080
+            path: /*
+ 
 
 
 ### alb - ingress 확인 및 IP확인
