@@ -170,13 +170,12 @@
 ###  Jenkins slave 노드 생성
 * jenkins master console 로그인
 * 노드 생성 
- 1. Dashboard > Nodes > 생성
- * "설정"  메뉴 선택 후 항목 입력
-> Name
->     : Number of executors : 1
-    : Remote root directory : slave ec2의 구동 home dir
-    : Labels : 
-    : Launch method : SSH
+ 1. Dashboard > Nodes > 생성 > "설정"  메뉴 선택 후 항목 입력
+* Name
+* Number of executors : 1
+* Remote root directory : slave ec2의 구동 home dir
+* Labels : 
+* Launch method : SSH
         : Host
         : Credentials
 
