@@ -112,3 +112,110 @@
     kubectl get secrets -A
 
 # 2. Jenkins 구성
+## Jenkins Pipeline 구성
+### Pipeline script
+    pipeline {
+        // JOB node
+        agent {
+            // Jenkins slave node 지정
+            node 'CCS-DEV-AN2-EC2-BASTION'
+        }
+        
+        // Maven 사용
+        tools {
+            // Install the Maven version configured as "M3" and add it to the path.
+            maven 'Maven 3.6.3'
+        }
+        
+        //
+        environment {
+            // Credentials
+            GIT_REPOSITORY_URL = credentials('GIT_REPOSITORY_URL')
+            // Credentials
+            GIT_CREDENTIALS_ID = 'GIT_CREDENTIALS_ID'
+            // build git branch
+            GIT_BRANCH = '*/dev'
+            // Credentials
+            AWS_REGION = credentials('AWS_REGION')
+            // Credentials
+            IMAGE_REPO_DOMAIN = credentials('IMAGE_REPO_DOMAIN')
+            // App name
+            APP_NAME = 'manager'
+            IMAGE_NAME = "ccs-$APP_NAME"
+            // deploy (dev, stg)
+            DEPLOY_ENV = 'dev'
+            // docker image tag
+            IMAGE_TAG = 'dev'
+            // Source App path
+            APP_SRC_PATH = "."
+        }
+        stages {
+            stage('Checkout source') {
+                steps {
+                    checkout scm: [$class: 'GitSCM', userRemoteConfigs: [[url: GIT_REPOSITORY_URL, credentialsId: GIT_CREDENTIALS_ID ]], branches: [[name: GIT_BRANCH]]], poll: false
+                    //git branch: 'dev', url: GIT_REPOSITORY_URL, credentialsId: GIT_CREDENTIALS_ID
+                }
+            }
+            
+            // Secret 정보 replace
+            stage('Secret Manager') {
+                steps {
+                    // App path
+                    dir("$APP_SRC_PATH") {
+                        sh 'pwd'
+                        sh 'echo $DEPLOY_ENV'
+                        // NODE Parameter : deploy (dev, stg)
+                        sh 'chmod 777 ccs_replacer'
+                        sh './ccs_replacer -f secretConfig.yml -e $DEPLOY_ENV'
+                        sh './ccs_replacer -f secretConfig-pom.yml -e $DEPLOY_ENV'
+                        sh './ccs_replacer -f secretConfig-app.yml -e $DEPLOY_ENV'
+                    }
+                }
+            }
+            
+            stage('Docker image build') {
+                steps {
+                    // App path
+                    dir("$APP_SRC_PATH") {
+                        sh 'echo $DEPLOY_ENV'
+                        // NODE Parameter : deploy (dev, stg)
+                        //
+                        sh 'mvn clean install -DskipTests'
+                        sh 'mvn package -P$DEPLOY_ENV -DskipTests verify jib:dockerBuild'
+                        //sh 'mvn package -P$DEPLOY_ENV,swagger -DskipTests verify jib:dockerBuild'
+                        //sh 'docker build --build-arg NODE=$DEPLOY_ENV -t ccs:latest .'
+                    }
+                }
+            }
+            stage('Docker image push') {
+                steps {
+                    // AWS ECR login
+                    sh 'aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $IMAGE_REPO_DOMAIN'
+                    // image tagging
+                    sh 'docker tag ccs $IMAGE_REPO_DOMAIN'
+                    // push image
+                    sh 'docker push $IMAGE_REPO_DOMAIN'
+                }
+            }
+        
+            stage('Deploy on EKS') {
+                steps {
+                    // App path
+                    dir("$APP_SRC_PATH") {
+                    // deploy k8s resource delete
+                    script {
+                        try {
+                            sh 'kubectl delete -f k8s/ccs_cm-deployment-$DEPLOY_ENV.yml'
+                        } catch (e) {
+                            sh 'echo Fail to delete k8s resources!!'
+                        }
+                    }
+                    // app resource deploy
+                    sh 'kubectl apply -f k8s/ccs_cm-deployment-$DEPLOY_ENV.yml'
+                    }
+                }
+            }
+            
+            
+        }
+    }
