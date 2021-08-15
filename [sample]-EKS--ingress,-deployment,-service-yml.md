@@ -107,6 +107,61 @@
     ENTRYPOINT java -Xms1536m -Xmx1536m -XX:NewSize=768m -XX:MaxNewSize=768m -XX:MaxMetaspaceSize=256m -XX:MetaspaceSize=256m -XX:ParallelGCThreads=2 \
                     -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintHeapAtGC -Xloggc:/gclog/gc_${HOSTNAME}_$(date +%Y%m%d%H%M%S).log -Dgclog_file=/gclog/gc_${HOSTNAME}_$(date +%Y%m%d%H%M%S).log \
                     -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/gclog/${HOSTNAME}.log \
+
+## pvc 생성
+### EFS 로 storageclass생성
+### storageclass로 pvc 생성
+    kind: PersistentVolumeClaim
+    apiVersion: v1
+    metadata:
+      name: ccs-pvc-cmlog
+      namespace: ccs-sandbox
+      annotations:
+        volume.beta.kubernetes.io/storage-class: "ccs-dev-an2-eks-sc-efs-pvc"
+    spec:
+    accessModes:
+        - ReadWriteMany
+    resources:
+        requests:
+        storage: 100Mi
+### K8s PVC 생성 확인
+    [ec2-user@ip-192-168-19-6 k8s]$ kubectl get pvc -n ccs-sandbox
+    NAME                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS                        AGE
+    ccs-pvc-cmlog        Bound    pvc-aa34d7d8-ab36-4858-80b8-a8b82ded1340   100Mi      RWX            ccs-dev-an2-eks-sc-efs-pvc          111s
+### deployment 설정 예제
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: ccs-cm-deployemt
+      namespace: ccs-sandbox
+      labels:
+        app: ccs-cm
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: ccs-cm
+      template:
+        metadata:
+          labels:
+            app: ccs-cm
+        spec:
+        containers:
+            ...
+            resources:
+            requests:
+                cpu: "200m"
+                memory: "1792Mi"
+            limits:
+                cpu: "1000m"
+                memory: "3790Mi"
+            volumeMounts:
+            - mountPath: "/cmlog"
+            name: ccs-cmlog
+        volumes:
+        - name: ccs-cmlog
+          persistentVolumeClaim:
+            claimName: ccs-pvc-cmlog
                    
 ## 4) K8s에 AWS secret 생성
     #시크릿 생성 [-n 네임스페이스 지정 ], [aws-credentials : 시크릿명], [시크릿 키값 : aws_access_key_id, aws_secret_access_key ]
