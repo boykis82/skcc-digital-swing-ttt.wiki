@@ -92,7 +92,22 @@
             image: 58xxxxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/ccs
             ports:
             - containerPort: 8080
-
+## Dockerfile 
+    ARG DOCKER_REGISTRY
+    FROM ${DOCKER_REGISTRY}/infra/openjdk8-utf8:1.0.1
+    
+    ARG VERSION
+    ARG BUILD_ENV
+    
+    ADD ./target/app.jar /app.jar
+    
+    USER    appadmin
+    WORKDIR /home/appadmin
+    
+    ENTRYPOINT java -Xms1536m -Xmx1536m -XX:NewSize=768m -XX:MaxNewSize=768m -XX:MaxMetaspaceSize=256m -XX:MetaspaceSize=256m -XX:ParallelGCThreads=2 \
+                    -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintHeapAtGC -Xloggc:/gclog/gc_${HOSTNAME}_$(date +%Y%m%d%H%M%S).log -Dgclog_file=/gclog/gc_${HOSTNAME}_$(date +%Y%m%d%H%M%S).log \
+                    -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/gclog/${HOSTNAME}.log \
+                   
 ## 4) K8s에 AWS secret 생성
     #시크릿 생성 [-n 네임스페이스 지정 ], [aws-credentials : 시크릿명], [시크릿 키값 : aws_access_key_id, aws_secret_access_key ]
     kubectl create secret generic aws-credentials -n ccs-sandbox --from-literal=aws_access_key_id=aws_access_key_id_value --from-literal=aws_secret_access_key=aws_secret_access_key_value
