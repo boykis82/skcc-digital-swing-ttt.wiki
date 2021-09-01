@@ -22,4 +22,3 @@ $ docker build -t 734584164798.dkr.ecr.ap-northeast-2.amazonaws.com/aws-batch/ge
 $ docker push 734584164798.dkr.ecr.ap-northeast-2.amazonaws.com/aws-batch/get-users-from-db:1.0.0
 
 
-
