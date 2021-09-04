@@ -19,17 +19,17 @@ frontend.yaml
     apiVersion: networking.k8s.io/v1beta1
     kind: Ingress
     metadata:
-    namespace: customer-ns
-    name: front-ingress
-    annotations:
+      namespace: customer-ns
+      name: front-ingress
+      annotations:
         kubernetes.io/ingress.class: alb
         alb.ingress.kubernetes.io/scheme: internet-facing
         alb.ingress.kubernetes.io/target-type: ip
     spec:
-    rules:
+      rules:
         - http:
             paths:
-            - path: /*
+              - path: /*
                 backend:
                 serviceName: frontend
                 servicePort: 80
@@ -41,30 +41,30 @@ frontend.yaml
     apiVersion: apps/v1
     kind: Deployment
     metadata:
-    name: frontend
-    namespace: customer-ns
+      name: frontend
+      namespace: customer-ns
     spec:
-    replicas: 1
-    selector:
+      replicas: 1
+      selector:
         matchLabels:
         app.kubernetes.io/name: frontend
-    template:
+      template:
         metadata:
-        labels:
+          labels:
             app.kubernetes.io/name: frontend
         spec:
-        containers:
-        - name: frontend
+          containers:
+          - name: frontend
             image: 07655xxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/frontend:latest
             ports:
             - containerPort: 8080
             volumeMounts:
             - name: cust-log
-            mountPath: /var/log
-        volumes:
-        - name: cust-log
+              mountPath: /var/log
+          volumes:
+          - name: cust-log
             persistentVolumeClaim:
-            claimName: efs-storage-claim
+              claimName: efs-storage-claim
 
     ##::::::::::::::
     ##frontend-svc
@@ -73,17 +73,17 @@ frontend.yaml
     apiVersion: v1
     kind: Service
     metadata:
-    namespace: customer-ns
-    name: frontend
-    labels:
+      namespace: customer-ns
+      name: frontend
+      labels:
         app.kubernetes.io/name: frontend
     spec:
-    ports:
+      ports:
         - port: 80
         targetPort: 8080
         protocol: TCP
-    type: NodePort
-    selector:
+      type: NodePort
+      selector:
         app.kubernetes.io/name: frontend
 
 
@@ -114,17 +114,17 @@ customer는  backend 로  ingress 연동 없음
     apiVersion: v1
     kind: Service
     metadata:
-    namespace: customer-ns
-    name: legacy-customer
-    labels:
+      namespace: customer-ns
+      name: legacy-customer
+      labels:
         app.kubernetes.io/name: customer
     spec:
-    ports:
+      ports:
         - port: 80
         targetPort: 8080
         protocol: TCP
-    type: NodePort
-    selector:
+      type: NodePort
+      selector:
         app.kubernetes.io/name: customer
     ---
     ##::::::::::::::
@@ -133,30 +133,30 @@ customer는  backend 로  ingress 연동 없음
     apiVersion: apps/v1
     kind: Deployment
     metadata:
-    name: customer-deployment
-    namespace: customer-ns
+      name: customer-deployment
+      namespace: customer-ns
     spec:
-    replicas: 1
-    selector:
+      replicas: 1
+      selector:
         matchLabels:
         app.kubernetes.io/name: customer
-    template:
+      template:
         metadata:
-        labels:
+          labels:
             app.kubernetes.io/name: customer
         spec:
-        containers:
-        - name: customer
+          containers:
+          - name: customer
             image: 07655xxxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/customer:latest
             ports:
             - containerPort: 8080
             volumeMounts:
             - name: cust-log
-            mountPath: /var/log
-        volumes:
-        - name: cust-log
+              mountPath: /var/log
+          volumes:
+          - name: cust-log
             persistentVolumeClaim:
-            claimName: efs-storage-claim
+              claimName: efs-storage-claim
 
 customer(backend) service, deployment 배포 
 
