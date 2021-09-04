@@ -88,7 +88,7 @@ frontend.yaml
 
 
 ingress, service, deployment 배포 
-i
+
     [ec2-user@ip-10-0-0-226 k8s]$  kubectl apply -f frontend.yaml
     [ec2-user@ip-10-0-0-226 k8s]$ kubectl get ingress,svc,deploy,pod -n customer-ns
     NAME                               CLASS    HOSTS   ADDRESS                                                                        PORTS   AGE
