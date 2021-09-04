@@ -94,7 +94,7 @@ ingress, service, deployment 배포
     dervice/frontend created
     d​deployment.apps/frontend created
 
-    [ec2-user@ip-10-0-0-226 k8s]$ kubectl get ingress,svc,deploy,d-n customer-ns
+    [ec2-user@ip-10-0-0-226 k8s]$ kubectl get ingress,svc,deploy -n customer-ns
     NAME                               CLASS    HOSTS   ADDRESS                                                                        PORTS   AGE
     ingress.extensions/front-ingress   <none>   *       k8s-customer-fronting-xxxxxbcd65-xxxxx1421.ap-northeast-2.elb.amazonaws.com    80      15h
 
