@@ -10,9 +10,10 @@ ingress, frontend service, frontend deployment
 
 ingress 는 frontend 서비스와  alb 연동해 줌
 
+frontend.yaml
 
     ##::::::::::::::
-    ##front-ingress.yaml
+    ##front-ingress
     ##::::::::::::::
     ---
     apiVersion: networking.k8s.io/v1beta1
@@ -34,8 +35,9 @@ ingress 는 frontend 서비스와  alb 연동해 줌
                 servicePort: 80
 
     ##::::::::::::::
-    ##frontend-deplyment.yaml
+    ##frontend-deplyment
     ##::::::::::::::
+    ---
     apiVersion: apps/v1
     kind: Deployment
     metadata:
@@ -53,7 +55,7 @@ ingress 는 frontend 서비스와  alb 연동해 줌
         spec:
         containers:
         - name: frontend
-            image: 076554559743.dkr.ecr.ap-northeast-2.amazonaws.com/frontend:latest
+            image: 07655xxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/frontend:latest
             ports:
             - containerPort: 8080
             volumeMounts:
@@ -65,7 +67,7 @@ ingress 는 frontend 서비스와  alb 연동해 줌
             claimName: efs-storage-claim
 
     ##::::::::::::::
-    ##frontend-svc.yaml
+    ##frontend-svc
     ##::::::::::::::
     ---
     apiVersion: v1
@@ -84,17 +86,26 @@ ingress 는 frontend 서비스와  alb 연동해 줌
     selector:
         app.kubernetes.io/name: frontend
 
-    kubectl ingress 정보 조회
-    [ec2-user@ip-10-0-0-226 k8s]$  kubectl get ingress -n customer-ns
-    NAME            CLASS    HOSTS   ADDRESS                                                                        PORTS   AGE
-    front-ingress   <none>   *       k8s-customer-fronting-bce14bcd65-248231421.ap-northeast-2.elb.amazonaws.com    80      15h
+
+ingress, service, deployment 배포 
+i
+    [ec2-user@ip-10-0-0-226 k8s]$  kubectl apply -f frontend.yaml
+    [ec2-user@ip-10-0-0-226 k8s]$ kubectl get ingress,svc,deploy,pod -n customer-ns
+    NAME                               CLASS    HOSTS   ADDRESS                                                                        PORTS   AGE
+    ingress.extensions/front-ingress   <none>   *       k8s-customer-fronting-xxxxxbcd65-xxxxx1421.ap-northeast-2.elb.amazonaws.com    80      15h
+
+    NAME                      TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+    service/frontend          NodePort   172.20.162.243   <none>        80:30052/TCP   15h
+
+    NAME                                  READY   UP-TO-DATE   AVAILABLE   AGE
+    deployment.apps/frontend              1/1     1            1           15h
 
 docker image push/pull 예제
 
-    $ aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 076554559743.dkr.ecr.ap-northeast-2.amazonaws.com
+    $ aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 07655xxxxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com
     $ docker build -t customer .
-    $ docker tag customer:latest 076554559743.dkr.ecr.ap-northeast-2.amazonaws.com/customer:latest
-    $ docker push 076554559743.dkr.ecr.ap-northeast-2.amazonaws.com/customer:latest
+    $ docker tag customer:latest 07655xxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/customer:latest
+    $ docker push 07655xxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com/customer:latest
 
 
 
