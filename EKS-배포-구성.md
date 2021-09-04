@@ -178,7 +178,7 @@ frontend 가 없어 customer 와 ingress 연결 필요
 
 
 
-docker image push/pull 예제
+# docker image push/pull 예제
 
     $ aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin 07655xxxxxxxx.dkr.ecr.ap-northeast-2.amazonaws.com
     $ docker build -t customer .
