@@ -31,8 +31,8 @@ frontend.yaml
             paths:
               - path: /*
                 backend:
-                serviceName: frontend
-                servicePort: 80
+                  serviceName: frontend
+                  servicePort: 80
 
     ##::::::::::::::
     ##frontend-deplyment
@@ -80,8 +80,8 @@ frontend.yaml
     spec:
       ports:
         - port: 80
-        targetPort: 8080
-        protocol: TCP
+          targetPort: 8080
+          protocol: TCP
       type: NodePort
       selector:
         app.kubernetes.io/name: frontend
@@ -121,8 +121,8 @@ customer는  backend 로  ingress 연동 없음
     spec:
       ports:
         - port: 80
-        targetPort: 8080
-        protocol: TCP
+          targetPort: 8080
+          protocol: TCP
       type: NodePort
       selector:
         app.kubernetes.io/name: customer
